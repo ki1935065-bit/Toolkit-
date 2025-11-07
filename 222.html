@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYSTEM TOOLKIT</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: monospace;
+    overflow-x: hidden;
+    background: black;
+    color: #00ff66;
+    cursor: pointer;
+  }
+
+  canvas#matrixCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 50px auto;
+    background: rgba(0,0,0,0.85);
+    padding: 20px 30px;
+    border-radius: 10px;
+    text-align: center;
+    transform: scale(0);
+    animation: zoomIn 0.5s ease-out forwards;
+    border: 2px solid #00ff66;
+    box-shadow: 0 0 20px rgba(0, 255, 102, 0.3);
+  }
+
+  @keyframes zoomIn {
+    from {transform: scale(0); opacity: 0;}
+    to {transform: scale(1); opacity: 1;}
+  }
+
+  h1 { 
+    color: #00ff66; 
+    animation: glow 2s ease-in-out infinite alternate;
+    font-size: 2.5em;
+    margin-bottom: 20px;
+  }
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 5px #00ff66, 0 0 10px #00ff66;}
+    50% { text-shadow: 0 0 15px #00ff66, 0 0 25px #00ff66, 0 0 35px #00ff66;}
+    100% { text-shadow: 0 0 5px #00ff66, 0 0 10px #00ff66;}
+  }
+
+  h2 { 
+    margin-top: 20px; 
+    animation: colorChange 2s infinite alternate;
+    font-weight: bold;
+    font-size: 1.4em;
+    padding: 5px;
+    border-radius: 5px;
+  }
+
+  @keyframes colorChange {
+    0% {color:#FF0000;text-shadow:0 0 10px #FF0000;background:rgba(255,0,0,0.1);}
+    25%{color:#FF4500;text-shadow:0 0 15px #FF4500;background:rgba(255,69,0,0.1);}
+    50%{color:#FFFF00;text-shadow:0 0 20px #FFFF00,0 0 30px #FFFF00;background:rgba(255,255,0,0.1);}
+    75%{color:#32CD32;text-shadow:0 0 15px #32CD32;background:rgba(50,205,50,0.1);}
+    100%{color:#FF0000;text-shadow:0 0 10px #FF0000;background:rgba(255,0,0,0.1);}
+  }
+
+  a { 
+    display: block; 
+    color: #00ff66; 
+    text-decoration: none; 
+    margin: 10px 0; 
+    transition: all 0.3s ease;
+    font-size: 1.1em;
+    padding: 8px;
+    border-radius: 5px;
+    background: rgba(0,255,102,0.1);
+  }
+  a:hover { 
+    color: #FF4500; 
+    transform: scale(1.05);
+    background: rgba(255,69,0,0.2);
+    box-shadow: 0 0 15px rgba(255,69,0,0.5);
+  }
+  
+  button { 
+    padding: 12px 20px; 
+    border-radius: 8px; 
+    border: none; 
+    cursor: pointer; 
+    background: linear-gradient(45deg, #00ff66, #7CFC00);
+    color: black; 
+    font-weight: bold; 
+    transition: all 0.3s ease;
+    font-size: 1em;
+    margin: 10px 5px;
+    box-shadow: 0 0 10px rgba(0,255,102,0.5);
+  }
+  button:hover { 
+    background: linear-gradient(45deg, #7CFC00, #00ff66);
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(0,255,102,0.8);
+  }
+
+  .notes-message {
+    text-align: center;
+    margin: 25px 0 15px 0;
+    color: #FFFF00;
+    font-weight: bold;
+    animation: notesGlow 2s infinite alternate;
+    font-size: 1.3em;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(255,255,0,0.1);
+    border: 1px solid rgba(255,255,0,0.3);
+  }
+
+  @keyframes notesGlow {
+    0% {text-shadow:0 0 5px #FFFF00;color:#FFFF00;}
+    50% {text-shadow:0 0 15px #FFFF00,0 0 25px #FFFF00;color:#00ff66;}
+    100% {text-shadow:0 0 5px #FFFF00;color:#FFFF00;}
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 15px;
+    color: #FF4500;
+    font-weight: bold;
+    animation: footerGlow 3s infinite alternate;
+    font-size: 1.2em;
+    padding: 10px;
+    border-radius: 5px;
+    background: rgba(255,69,0,0.1);
+  }
+
+  @keyframes footerGlow {
+    0% {text-shadow:0 0 5px #FF4500;}
+    50% {text-shadow:0 0 20px #FF4500,0 0 30px #FF4500;color:#FFFF00;}
+    100% {text-shadow:0 0 5px #FF4500;}
+  }
+
+  input[type="password"] {
+    padding: 12px; font-size: 16px; border-radius: 8px;
+    border: 2px solid #00ff66; margin-right: 10px;
+    background: #111; color: #00ff66; width: 250px;
+    text-align: center; box-shadow: 0 0 10px rgba(0,255,102,0.3);
+  }
+
+  /* VHS Effect */
+  .vhs-effect {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.05),
+      rgba(255,255,255,0.05) 1px,
+      transparent 2px,
+      transparent 3px
+    );
+    mix-blend-mode: screen;
+    animation: glitch 0.15s infinite;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+    z-index: 9999;
+  }
+  @keyframes glitch {
+    0% {transform: translate(0,0);}
+    25% {transform: translate(-2px,1px);}
+    50% {transform: translate(2px,-1px);}
+    75% {transform: translate(-1px,2px);}
+    100% {transform: translate(0,0);}
+  }
+  .vhs-flicker {opacity: 1 !important;}
+</style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<div class="theme-indicator" id="themeIndicator">THEME: MATRIX</div>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+  <h1>Enter Access Key</h1>
+  <input type="password" id="passwordInput" placeholder="Enter Key">
+  <button onclick="checkPassword()">Submit</button>
+  <p id="errorMsg" style="color:red;"></p>
+</div>
+
+<!-- MAIN PAGE -->
+<div class="container" id="mainPage" style="display:none;">
+  <h1>SYSTEM TOOLKIT</h1>
+  <div id="linksSection">
+    <!-- तुम अपने लिंक यहाँ डालो -->
+    <!-- नीचे 20 टाइटल + लिंक + कॉपी बटन दिए गए हैं -->
+    <div class="link-item"><h2>Title 1</h2><a href="https://link1.com" target="_blank">Link 1</a><button onclick="copyLink('https://link1.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 2</h2><a href="https://link2.com" target="_blank">Link 2</a><button onclick="copyLink('https://link2.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 3</h2><a href="https://link3.com" target="_blank">Link 3</a><button onclick="copyLink('https://link3.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 4</h2><a href="https://link4.com" target="_blank">Link 4</a><button onclick="copyLink('https://link4.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 5</h2><a href="https://link5.com" target="_blank">Link 5</a><button onclick="copyLink('https://link5.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 6</h2><a href="https://link6.com" target="_blank">Link 6</a><button onclick="copyLink('https://link6.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 7</h2><a href="https://link7.com" target="_blank">Link 7</a><button onclick="copyLink('https://link7.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 8</h2><a href="https://link8.com" target="_blank">Link 8</a><button onclick="copyLink('https://link8.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 9</h2><a href="https://link9.com" target="_blank">Link 9</a><button onclick="copyLink('https://link9.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 10</h2><a href="https://link10.com" target="_blank">Link 10</a><button onclick="copyLink('https://link10.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 11</h2><a href="https://link11.com" target="_blank">Link 11</a><button onclick="copyLink('https://link11.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 12</h2><a href="https://link12.com" target="_blank">Link 12</a><button onclick="copyLink('https://link12.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 13</h2><a href="https://link13.com" target="_blank">Link 13</a><button onclick="copyLink('https://link13.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 14</h2><a href="https://link14.com" target="_blank">Link 14</a><button onclick="copyLink('https://link14.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 15</h2><a href="https://link15.com" target="_blank">Link 15</a><button onclick="copyLink('https://link15.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 16</h2><a href="https://link16.com" target="_blank">Link 16</a><button onclick="copyLink('https://link16.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 17</h2><a href="https://link17.com" target="_blank">Link 17</a><button onclick="copyLink('https://link17.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 18</h2><a href="https://link18.com" target="_blank">Link 18</a><button onclick="copyLink('https://link18.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 19</h2><a href="https://link19.com" target="_blank">Link 19</a><button onclick="copyLink('https://link19.com')">Copy</button></div>
+    <div class="link-item"><h2>Title 20</h2><a href="https://link20.com" target="_blank">Link 20</a><button onclick="copyLink('https://link20.com')">Copy</button></div>
+  </div>
+  <div class="notes-message">Next update coming soon 🖥️</div>
+  <footer>SYSTEM HACKZ</footer>
+</div>
+
+<!-- VHS Effect Layer -->
+<div class="vhs-effect" id="vhsEffect"></div>
+
+<script>
+// LOGIN SYSTEM
+function checkPassword() {
+  const password = document.getElementById("passwordInput").value;
+  const errorMsg = document.getElementById("errorMsg");
+  if(password === "25808555") {
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("mainPage").style.display = "block";
+  } else {
+    errorMsg.textContent = "Wrong Key! Try again.";
+  }
+}
+
+// COPY LINK
+function copyLink(link) {
+  navigator.clipboard.writeText(link);
+  alert("Link copied: " + link);
+}
+
+// MATRIX BACKGROUND
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+let fontSize = 16, columns, drops = [], currentTheme = 0;
+const themes = [
+  { name: "MATRIX", colors: ["#00ff00", "#ff0000"] },
+  { name: "CYBER", colors: ["#00ffff", "#ff00ff"] },
+  { name: "FIRE", colors: ["#ffff00", "#ff4500"] },
+  { name: "OCEAN", colors: ["#00ff66", "#0066ff"] },
+  { name: "NEON", colors: ["#ff00ff", "#00ff00"] },
+  { name: "GOLD", colors: ["#ffd700", "#ff4500"] }
+];
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  columns = Math.floor(canvas.width / fontSize);
+  drops = Array(columns).fill(1);
+}
+function draw() {
+  ctx.fillStyle = 'rgba(0,0,0,0.05)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  const theme = themes[currentTheme];
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%";
+  ctx.font = `${fontSize}px monospace`;
+  for(let i=0;i<drops.length;i++){
+    const text = chars[Math.floor(Math.random()*chars.length)];
+    const gradient = ctx.createLinearGradient(0,0,0,canvas.height);
+    gradient.addColorStop(0,theme.colors[0]);
+    gradient.addColorStop(1,theme.colors[1]);
+    ctx.fillStyle = gradient;
+    const x = i*fontSize, y = drops[i]*fontSize;
+    ctx.fillText(text,x,y);
+    if(y>canvas.height && Math.random()>0.975){drops[i]=0;}
+    drops[i]++;
+  }
+}
+setInterval(()=>{currentTheme=(currentTheme+1)%themes.length;document.getElementById('themeIndicator').textContent=`THEME: ${themes[currentTheme].name}`;},10000);
+resizeCanvas();setInterval(draw,35);
+window.addEventListener('resize',resizeCanvas);
+
+// VHS EFFECT
+setInterval(()=>{
+  const vhs=document.getElementById("vhsEffect");
+  vhs.classList.add("vhs-flicker");
+  setTimeout(()=>{vhs.classList.remove("vhs-flicker");},600);
+},10000);
+</script>
+</body>
+</html>
